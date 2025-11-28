@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import type { AlgorithmCategory } from '@/lib/algorithms/types';
@@ -29,6 +29,8 @@ interface SidebarControlsProps {
   setInputData: (data: string) => void;
   target: string;
   setTarget: (target: string) => void;
+  depthLimit: number;
+  setDepthLimit: (limit: number) => void;
   handleRandomize: () => void;
   handleReset: () => void;
   isPlaying: boolean;
@@ -49,6 +51,8 @@ export function SidebarControls({
   setInputData,
   target,
   setTarget,
+  depthLimit,
+  setDepthLimit,
   handleRandomize,
   handleReset,
   isPlaying,
@@ -62,6 +66,7 @@ export function SidebarControls({
 }: SidebarControlsProps) {
   const showDataInput = algorithmCategory === 'sorting' || algorithmCategory === 'searching';
   const showTargetInput = algorithmCategory === 'searching' || algorithmCategory === 'graph';
+  const showDepthLimitInput = algorithmId === 'dls';
   
   return (
     <>
@@ -96,9 +101,9 @@ export function SidebarControls({
 
         <SidebarGroup>
           <SidebarGroupLabel>Data</SidebarGroupLabel>
-          <SidebarGroupContent className="space-y-2">
+          <SidebarGroupContent className="space-y-4">
             {showDataInput && (
-              <>
+              <div className="space-y-2">
                 <Textarea
                   value={inputData}
                   onChange={(e) => setInputData(e.target.value)}
@@ -108,7 +113,7 @@ export function SidebarControls({
                 <Button variant="secondary" size="sm" className="w-full" onClick={handleRandomize}>
                   <Dna /> Randomize
                 </Button>
-              </>
+              </div>
             )}
             {algorithmCategory === 'graph' && (
                 <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
@@ -126,6 +131,22 @@ export function SidebarControls({
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                   placeholder={algorithmCategory === 'graph' ? 'Enter a node ID (e.g., G)' : 'Enter a number to find'}
+                  className="font-code"
+                />
+              </div>
+            )}
+            {showDepthLimitInput && (
+              <div className="space-y-1">
+                 <Label htmlFor='depth-limit' className='flex items-center gap-2'>
+                    <ArrowDownUp className="text-primary"/>
+                    Depth Limit
+                </Label>
+                 <Input
+                  id="depth-limit"
+                  type="number"
+                  value={depthLimit}
+                  onChange={(e) => setDepthLimit(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  placeholder="Enter a depth limit"
                   className="font-code"
                 />
               </div>

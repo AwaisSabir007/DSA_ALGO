@@ -13,6 +13,7 @@ import { Separator } from '@/components/ui/separator';
 const DEFAULT_ALGORITHM = 'bubble-sort';
 const DEFAULT_DATA = '22, 11, 43, 5, 29, 18, 38, 14';
 const DEFAULT_TARGET = 'G';
+const DEFAULT_DEPTH_LIMIT = 2;
 
 function generateRandomArray(size: number, max: number): number[] {
   return Array.from({ length: size }, () => Math.floor(Math.random() * max) + 1);
@@ -22,6 +23,7 @@ export function AlgoViewLayout() {
   const [algorithmId, setAlgorithmId] = useState(DEFAULT_ALGORITHM);
   const [inputData, setInputData] = useState(DEFAULT_DATA);
   const [target, setTarget] = useState(DEFAULT_TARGET);
+  const [depthLimit, setDepthLimit] = useState(DEFAULT_DEPTH_LIMIT);
   const [steps, setSteps] = useState<AlgorithmStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -62,19 +64,19 @@ export function AlgoViewLayout() {
     
     const runner = ALGORITHM_RUNNERS[algorithmId];
     if (runner) {
-      const newSteps = runner(parsedData, parsedTarget);
+      const newSteps = runner(parsedData, parsedTarget, depthLimit);
       setSteps(newSteps);
     } else {
       setSteps([]);
     }
     setCurrentStepIndex(0);
-  }, [algorithmId, parseInputData, parseTarget]);
+  }, [algorithmId, parseInputData, parseTarget, depthLimit]);
   
   // Effect to reset when core settings change
   useEffect(() => {
     setLayoutKey(Date.now()); // Forces re-mount of children to clear their state
     reset();
-  }, [algorithmId, inputData, target, reset]);
+  }, [algorithmId, inputData, target, depthLimit, reset]);
 
   // Effect to reset target when switching to a different algorithm category
   useEffect(() => {
@@ -151,6 +153,8 @@ export function AlgoViewLayout() {
           setInputData={setInputData}
           target={target}
           setTarget={setTarget}
+          depthLimit={depthLimit}
+          setDepthLimit={setDepthLimit}
           handleRandomize={handleRandomize}
           handleReset={reset}
           isPlaying={isPlaying}

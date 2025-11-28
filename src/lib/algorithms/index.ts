@@ -6,6 +6,7 @@ import { binarySearch } from './searching/binary-search';
 import { bfs } from './graph/bfs';
 import { dfs } from './graph/dfs';
 import { ucs } from './graph/ucs';
+import { dls } from './graph/dls';
 import type { Algorithm, AlgorithmStep } from './types';
 
 export const ALGORITHMS: Algorithm[] = [
@@ -56,10 +57,16 @@ export const ALGORITHMS: Algorithm[] = [
         name: 'Uniform Cost Search',
         category: 'graph',
         description: 'A graph traversal algorithm that finds the least-cost path from a source to a destination. It explores the node with the lowest path cost first.',
+    },
+    {
+        id: 'dls',
+        name: 'Depth-Limited Search',
+        category: 'graph',
+        description: 'A graph traversal algorithm that explores as far as possible along each branch up to a specified depth limit before backtracking.',
     }
 ];
 
-export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any) => AlgorithmStep[] } = {
+export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any, limit?: any) => AlgorithmStep[] } = {
     'bubble-sort': bubbleSort,
     'selection-sort': selectionSort,
     'insertion-sort': insertionSort,
@@ -68,6 +75,7 @@ export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any) => Al
     'bfs': bfs,
     'dfs': dfs,
     'ucs': ucs,
+    'dls': dls,
 };
 
 export const ALGORITHM_CATEGORIES = ALGORITHMS.reduce((acc, algo) => {
