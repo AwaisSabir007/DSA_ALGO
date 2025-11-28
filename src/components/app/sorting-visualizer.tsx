@@ -16,24 +16,24 @@ export function SortingVisualizer({ step }: SortingVisualizerProps) {
   return (
     <div className="w-full h-full flex items-end justify-center gap-1 p-4 bg-muted/30 rounded-lg border">
       {array.map((value, index) => {
-        const height = (value / maxValue) * 100;
+        const height = (value / maxValue) * 90; // Adjust max height to make space for label
         const isComparing = comparing.includes(index);
         const isSwapping = swapping.includes(index);
         const isSorted = sorted.includes(index);
 
         return (
-          <div
-            key={index}
-            className={cn(
-              'flex-1 rounded-t-sm text-center transition-all duration-300 ease-in-out',
-              isSorted ? 'bg-primary/70' :
-              isSwapping ? 'bg-destructive' :
-              isComparing ? 'bg-accent-foreground/50' :
-              'bg-secondary'
-            )}
-            style={{ height: `${height}%` }}
-          >
-            <span className="text-xs text-background opacity-0 group-hover:opacity-100">{value}</span>
+          <div key={index} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
+            <div
+              className={cn(
+                'w-full rounded-t-sm transition-all duration-300 ease-in-out',
+                isSorted ? 'bg-primary/70' :
+                isSwapping ? 'bg-destructive' :
+                isComparing ? 'bg-accent-foreground/50' :
+                'bg-secondary'
+              )}
+              style={{ height: `${height}%` }}
+            />
+            <span className="text-xs text-foreground font-mono">{value}</span>
           </div>
         );
       })}
