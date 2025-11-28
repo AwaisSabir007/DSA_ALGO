@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator';
 
 const DEFAULT_ALGORITHM = 'bubble-sort';
 const DEFAULT_DATA = '22, 11, 43, 5, 29, 18, 38, 14';
-const DEFAULT_TARGET = '18';
+const DEFAULT_TARGET = 'G';
 
 function generateRandomArray(size: number, max: number): number[] {
   return Array.from({ length: size }, () => Math.floor(Math.random() * max) + 1);
@@ -22,7 +22,6 @@ export function AlgoViewLayout() {
   const [algorithmId, setAlgorithmId] = useState(DEFAULT_ALGORITHM);
   const [inputData, setInputData] = useState(DEFAULT_DATA);
   const [target, setTarget] = useState(DEFAULT_TARGET);
-  const [data, setData] = useState<number[]>([]);
   const [steps, setSteps] = useState<AlgorithmStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -35,16 +34,22 @@ export function AlgoViewLayout() {
   const algorithm = ALGORITHMS.find((a) => a.id === algorithmId);
 
   const parseInputData = useCallback(() => {
+    if (algorithm?.category === 'graph') {
+        return null; // Graph data is predefined
+    }
     return inputData
       .split(',')
       .map((item) => parseInt(item.trim(), 10))
       .filter((num) => !isNaN(num));
-  }, [inputData]);
+  }, [inputData, algorithm?.category]);
   
   const parseTarget = useCallback(() => {
+    if (algorithm?.category === 'graph') {
+        return target.trim().toUpperCase() || null;
+    }
     const num = parseInt(target.trim(), 10);
     return isNaN(num) ? null : num;
-  }, [target]);
+  }, [target, algorithm?.category]);
 
 
   const reset = useCallback(() => {
@@ -54,7 +59,7 @@ export function AlgoViewLayout() {
     }
     const parsedData = parseInputData();
     const parsedTarget = parseTarget();
-    setData(parsedData);
+    
     const runner = ALGORITHM_RUNNERS[algorithmId];
     if (runner) {
       const newSteps = runner(parsedData, parsedTarget);
@@ -64,16 +69,30 @@ export function AlgoViewLayout() {
     }
     setCurrentStepIndex(0);
   }, [algorithmId, parseInputData, parseTarget]);
-
+  
+  // Effect to reset when core settings change
   useEffect(() => {
-    setLayoutKey(Date.now());
+    setLayoutKey(Date.now()); // Forces re-mount of children to clear their state
     reset();
   }, [algorithmId, inputData, target, reset]);
 
+  // Effect to reset target when switching to a different algorithm category
+  useEffect(() => {
+    const newAlgorithm = ALGORITHMS.find(a => a.id === algorithmId);
+    if (newAlgorithm?.category === 'graph') {
+        setTarget('G');
+    } else if (newAlgorithm?.category === 'searching') {
+        setTarget('18');
+    }
+  }, [algorithmId]);
+
+
   const handleRandomize = useCallback(() => {
-    const randomArray = generateRandomArray(8, 50);
-    setInputData(randomArray.join(', '));
-  }, []);
+    if (algorithm?.category === 'sorting' || algorithm?.category === 'searching') {
+        const randomArray = generateRandomArray(8, 50);
+        setInputData(randomArray.join(', '));
+    }
+  }, [algorithm?.category]);
 
   useEffect(() => {
     if (isPlaying && currentStepIndex < steps.length - 1) {
@@ -118,7 +137,7 @@ export function AlgoViewLayout() {
   };
 
   const currentStep = steps[currentStepIndex];
-  const previousExplanation = currentStepIndex > 1 ? steps[currentStepIndex - 1]?.description : undefined;
+  const previousExplanation = steps[currentStepIndex - 1]?.description;
 
 
   return (

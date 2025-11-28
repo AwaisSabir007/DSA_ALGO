@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import type { AlgorithmCategory } from '@/lib/algorithms/types';
@@ -60,6 +60,9 @@ export function SidebarControls({
   isAiEnabled,
   setIsAiEnabled
 }: SidebarControlsProps) {
+  const showDataInput = algorithmCategory === 'sorting' || algorithmCategory === 'searching';
+  const showTargetInput = algorithmCategory === 'searching' || algorithmCategory === 'graph';
+  
   return (
     <>
       <SidebarHeader>
@@ -94,27 +97,39 @@ export function SidebarControls({
         <SidebarGroup>
           <SidebarGroupLabel>Data</SidebarGroupLabel>
           <SidebarGroupContent className="space-y-2">
-            <Textarea
-              value={inputData}
-              onChange={(e) => setInputData(e.target.value)}
-              placeholder="Enter comma-separated numbers"
-              className="font-code"
-            />
-            {algorithmCategory === 'searching' && (
+            {showDataInput && (
+              <>
+                <Textarea
+                  value={inputData}
+                  onChange={(e) => setInputData(e.target.value)}
+                  placeholder="Enter comma-separated numbers"
+                  className="font-code"
+                />
+                <Button variant="secondary" size="sm" className="w-full" onClick={handleRandomize}>
+                  <Dna /> Randomize
+                </Button>
+              </>
+            )}
+            {algorithmCategory === 'graph' && (
+                <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
+                    Graph algorithms run on a predefined graph structure. You can set the target node below.
+                </div>
+            )}
+            {showTargetInput && (
               <div className="space-y-1">
-                 <Label htmlFor='target' className='flex items-center gap-2'><Search className="text-primary"/> Target Value</Label>
+                 <Label htmlFor='target' className='flex items-center gap-2'>
+                    {algorithmCategory === 'searching' ? <Search className="text-primary"/> : <Route className="text-primary"/>} 
+                    Target {algorithmCategory === 'graph' ? 'Node' : 'Value'}
+                </Label>
                  <Input 
                   id="target"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  placeholder="Enter a number to find"
+                  placeholder={algorithmCategory === 'graph' ? 'Enter a node ID (e.g., G)' : 'Enter a number to find'}
                   className="font-code"
                 />
               </div>
             )}
-            <Button variant="secondary" size="sm" className="w-full" onClick={handleRandomize}>
-              <Dna /> Randomize
-            </Button>
           </SidebarGroupContent>
         </SidebarGroup>
 

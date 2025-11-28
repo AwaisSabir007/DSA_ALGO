@@ -3,6 +3,8 @@ import { selectionSort } from './sorting/selection-sort';
 import { insertionSort } from './sorting/insertion-sort';
 import { linearSearch } from './searching/linear-search';
 import { binarySearch } from './searching/binary-search';
+import { bfs } from './graph/bfs';
+import { dfs } from './graph/dfs';
 import type { Algorithm, AlgorithmStep } from './types';
 
 export const ALGORITHMS: Algorithm[] = [
@@ -35,15 +37,29 @@ export const ALGORITHMS: Algorithm[] = [
         name: 'Binary Search',
         category: 'searching',
         description: 'An efficient searching algorithm that finds the position of a target value within a sorted array. It compares the target value to the middle element of the array.',
+    },
+    {
+        id: 'bfs',
+        name: 'Breadth-First Search',
+        category: 'graph',
+        description: 'A graph traversal algorithm that explores all of the neighbor nodes at the present depth prior to moving on to the nodes at the next depth level.',
+    },
+    {
+        id: 'dfs',
+        name: 'Depth-First Search',
+        category: 'graph',
+        description: 'A graph traversal algorithm that explores as far as possible along each branch before backtracking.',
     }
 ];
 
-export const ALGORITHM_RUNNERS: { [key: string]: (data: any[], target?: any) => AlgorithmStep[] } = {
+export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any) => AlgorithmStep[] } = {
     'bubble-sort': bubbleSort,
     'selection-sort': selectionSort,
     'insertion-sort': insertionSort,
     'linear-search': linearSearch,
     'binary-search': binarySearch,
+    'bfs': bfs,
+    'dfs': dfs,
 };
 
 export const ALGORITHM_CATEGORIES = ALGORITHMS.reduce((acc, algo) => {

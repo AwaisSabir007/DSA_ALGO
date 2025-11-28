@@ -1,4 +1,4 @@
-export type AlgorithmCategory = "sorting" | "searching" | "tree" | "graph";
+export type AlgorithmCategory = "sorting" | "searching" | "graph";
 
 export interface Algorithm {
   id: string;
@@ -12,7 +12,7 @@ export interface AlgorithmState {
 }
 
 export type Highlight = {
-  [key: string]: number[] | readonly number[];
+  [key: string]: number[] | readonly number[] | string[];
 };
 
 export interface AlgorithmStep {
@@ -23,3 +23,21 @@ export interface AlgorithmStep {
   description: string;
   highlight: Highlight;
 }
+
+// Graph-specific types
+export type GraphNode = {
+  id: string;
+  x: number;
+  y: number;
+};
+
+export type GraphEdge = {
+  source: string;
+  target: string;
+};
+
+export type Graph = {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  adj: Record<string, string[]>;
+};

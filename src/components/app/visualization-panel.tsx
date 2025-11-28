@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { SortingVisualizer } from './sorting-visualizer';
 import { SearchingVisualizer } from './searching-visualizer';
+import { GraphVisualizer } from './graph-visualizer';
 import type { Algorithm, AlgorithmStep } from '@/lib/algorithms/types';
 
 interface VisualizationPanelProps {
@@ -38,6 +39,8 @@ export function VisualizationPanel({
         return <SortingVisualizer step={currentStep} />;
       case 'searching':
         return <SearchingVisualizer step={currentStep} />;
+      case 'graph':
+        return <GraphVisualizer step={currentStep} />;
       default:
         return (
           <div className="absolute inset-0 flex items-center justify-center bg-muted/50 rounded-lg">
@@ -54,7 +57,7 @@ export function VisualizationPanel({
         <CardDescription>{algorithm?.description || 'Select an algorithm to begin.'}</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col space-y-4">
-        <div className="relative flex-grow min-h-[250px] md:min-h-[300px]">
+        <div className="relative flex-grow min-h-[300px] md:min-h-[350px]">
           {renderVisualizer()}
         </div>
         <div className="space-y-2">
