@@ -1,5 +1,4 @@
 import type { AlgorithmStep, Graph } from '../types';
-import { createGraph } from './graph-utils';
 
 // Basic Priority Queue implementation
 class PriorityQueue<T> {
@@ -24,10 +23,19 @@ class PriorityQueue<T> {
 }
 
 
-export function greedy(inputData: any, targetNodeId: string | null): AlgorithmStep[] {
-  const graph = createGraph();
+export function greedy(graph: Graph, targetNodeId: string | null): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
   const startNodeId = 'A';
+  
+  if (!graph || !graph.nodes || graph.nodes.length === 0) {
+    steps.push({
+      state: { graph: { nodes: [], edges: [], adj: {} } },
+      action: 'error',
+      description: 'Cannot run algorithm. Graph is not defined.',
+      highlight: {},
+    });
+    return steps;
+  }
   
   const addStep = (
     action: string,
@@ -71,6 +79,11 @@ export function greedy(inputData: any, targetNodeId: string | null): AlgorithmSt
     addStep('final', 'No target node specified.', { visited: [], frontier: [], path: [], currentNode: [], found: [] });
     return steps;
   }
+  
+  if (!graph.adj[startNodeId]) {
+     addStep('final', `Start node ${startNodeId} not in graph.`, { visited: [], frontier: [], path: [], currentNode: [], found: [] });
+     return steps;
+  }
 
   let found = false;
   while (!frontier.isEmpty()) {
@@ -105,7 +118,7 @@ export function greedy(inputData: any, targetNodeId: string | null): AlgorithmSt
       break;
     }
 
-    for (const neighbor of graph.adj[u]) {
+    for (const neighbor of graph.adj[u] || []) {
       const v = neighbor.node;
       if (!visited.has(v)) {
         parent[v] = u;

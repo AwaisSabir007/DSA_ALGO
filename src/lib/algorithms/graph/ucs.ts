@@ -1,5 +1,4 @@
-import type { AlgorithmStep } from '../types';
-import { createGraph } from './graph-utils';
+import type { AlgorithmStep, Graph } from '../types';
 
 // Basic Priority Queue implementation
 class PriorityQueue<T> {
@@ -23,10 +22,19 @@ class PriorityQueue<T> {
     }
 }
 
-export function ucs(inputData: any, targetNodeId: string | null): AlgorithmStep[] {
-  const graph = createGraph();
+export function ucs(graph: Graph, targetNodeId: string | null): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
   const startNodeId = 'A';
+  
+  if (!graph || !graph.nodes || graph.nodes.length === 0) {
+    steps.push({
+      state: { graph: { nodes: [], edges: [], adj: {} } },
+      action: 'error',
+      description: 'Cannot run algorithm. Graph is not defined.',
+      highlight: {},
+    });
+    return steps;
+  }
   
   const addStep = (
     action: string,
@@ -66,6 +74,11 @@ export function ucs(inputData: any, targetNodeId: string | null): AlgorithmStep[
     return steps;
   }
 
+  if (!graph.adj[startNodeId]) {
+     addStep('final', `Start node ${startNodeId} not in graph.`, { visited: [], frontier: [], path: [], currentNode: [], found: [] });
+     return steps;
+  }
+
   let found = false;
   while (!frontier.isEmpty()) {
     const u = frontier.dequeue()!;
@@ -96,7 +109,7 @@ export function ucs(inputData: any, targetNodeId: string | null): AlgorithmStep[
       break;
     }
 
-    for (const neighbor of graph.adj[u]) {
+    for (const neighbor of graph.adj[u] || []) {
       const v = neighbor.node;
       const newCost = costSoFar[u] + neighbor.weight;
       if (!(v in costSoFar) || newCost < costSoFar[v]) {

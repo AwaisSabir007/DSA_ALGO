@@ -41,6 +41,10 @@ interface SidebarControlsProps {
   setSpeed: (speed: number) => void;
   isAiEnabled: boolean;
   setIsAiEnabled: (enabled: boolean) => void;
+  graphNodes: string;
+  setGraphNodes: (nodes: string) => void;
+  graphEdges: string;
+  setGraphEdges: (edges: string) => void;
 }
 
 export function SidebarControls({
@@ -62,11 +66,16 @@ export function SidebarControls({
   speed,
   setSpeed,
   isAiEnabled,
-  setIsAiEnabled
+  setIsAiEnabled,
+  graphNodes,
+  setGraphNodes,
+  graphEdges,
+  setGraphEdges,
 }: SidebarControlsProps) {
   const showDataInput = algorithmCategory === 'sorting' || algorithmCategory === 'searching';
   const showTargetInput = algorithmCategory === 'searching' || algorithmCategory === 'graph';
   const showDepthLimitInput = algorithmId === 'dls';
+  const showGraphInputs = algorithmCategory === 'graph';
   
   return (
     <>
@@ -115,9 +124,38 @@ export function SidebarControls({
                 </Button>
               </div>
             )}
-            {algorithmCategory === 'graph' && (
+            {showGraphInputs && (
+               <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor='graph-nodes'>Nodes (JSON)</Label>
+                  <Textarea
+                    id="graph-nodes"
+                    value={graphNodes}
+                    onChange={(e) => setGraphNodes(e.target.value)}
+                    placeholder='[{"id": "A", "x": 50, "y": 50}, ...]'
+                    className="font-code h-32"
+                  />
+                </div>
+                <div className="space-y-2">
+                   <Label htmlFor='graph-edges'>Edges (JSON)</Label>
+                   <Textarea
+                    id="graph-edges"
+                    value={graphEdges}
+                    onChange={(e) => setGraphEdges(e.target.value)}
+                    placeholder='[{"source": "A", "target": "B", "weight": 1}, ...]'
+                    className="font-code h-32"
+                  />
+                </div>
+              </div>
+            )}
+            {algorithmCategory === 'graph' && algorithmId !== 'bidirectional-search' && (
                 <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
-                    {algorithmId === 'bidirectional-search' ? 'Bidirectional Search runs from a hardcoded start (A) to your chosen target node.' : 'Graph algorithms run on a predefined graph structure. You can set the target node below.'}
+                    Graph algorithms start from node 'A' by default.
+                </div>
+            )}
+            {algorithmId === 'bidirectional-search' && (
+                <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
+                    Bidirectional Search runs from a hardcoded start (A) to your chosen target node.
                 </div>
             )}
             {showTargetInput && (

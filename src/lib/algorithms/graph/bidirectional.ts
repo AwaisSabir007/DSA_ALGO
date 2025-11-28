@@ -1,10 +1,18 @@
-import type { AlgorithmStep } from '../types';
-import { createGraph } from './graph-utils';
+import type { AlgorithmStep, Graph } from '../types';
 
-export function bidirectional(inputData: any, targetNodeId: string | null): AlgorithmStep[] {
-  const graph = createGraph();
+export function bidirectional(graph: Graph, targetNodeId: string | null): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
   const startNodeId = 'A';
+  
+  if (!graph || !graph.nodes || graph.nodes.length === 0) {
+    steps.push({
+      state: { graph: { nodes: [], edges: [], adj: {} } },
+      action: 'error',
+      description: 'Cannot run algorithm. Graph is not defined.',
+      highlight: {},
+    });
+    return steps;
+  }
 
   const addStep = (
     action: string,
@@ -30,6 +38,13 @@ export function bidirectional(inputData: any, targetNodeId: string | null): Algo
 
   if (!targetNodeId || startNodeId === targetNodeId) {
     addStep('initial', 'Start and target nodes must be different.', {
+        visitedForward: [], visitedBackward: [], frontierForward: [], frontierBackward: [], path: [], currentNode: [], found: []
+    });
+    return steps;
+  }
+
+  if (!graph.adj[startNodeId] || !graph.adj[targetNodeId]) {
+    addStep('final', 'Start or target node not in graph.', {
         visitedForward: [], visitedBackward: [], frontierForward: [], frontierBackward: [], path: [], currentNode: [], found: []
     });
     return steps;
@@ -62,7 +77,7 @@ export function bidirectional(inputData: any, targetNodeId: string | null): Algo
         visitedForward: [...visitedF], visitedBackward: [...visitedB], frontierForward: [...queueF], frontierBackward: [...queueB],
         path: [], currentNode: [currentF], found: []
     });
-    for (const neighbor of graph.adj[currentF]) {
+    for (const neighbor of graph.adj[currentF] || []) {
       const v = neighbor.node;
       if (!visitedF.has(v)) {
         visitedF.add(v);
@@ -86,7 +101,7 @@ export function bidirectional(inputData: any, targetNodeId: string | null): Algo
         visitedForward: [...visitedF], visitedBackward: [...visitedB], frontierForward: [...queueF], frontierBackward: [...queueB],
         path: [], currentNode: [currentB], found: []
     });
-    for (const neighbor of graph.adj[currentB]) {
+    for (const neighbor of graph.adj[currentB] || []) {
       const v = neighbor.node;
       if (!visitedB.has(v)) {
         visitedB.add(v);

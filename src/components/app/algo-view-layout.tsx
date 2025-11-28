@@ -6,9 +6,10 @@ import { SidebarControls } from './sidebar-controls';
 import { VisualizationPanel } from './visualization-panel';
 import { AIExplainer } from './ai-explainer';
 import { ALGORITHMS, ALGORITHM_RUNNERS } from '@/lib/algorithms';
-import type { AlgorithmStep } from '@/lib/algorithms/types';
+import type { AlgorithmStep, Graph, GraphNode, GraphEdge } from '@/lib/algorithms/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { DEFAULT_GRAPH_EDGES, DEFAULT_GRAPH_NODES } from '@/lib/algorithms/graph/graph-utils';
 
 const DEFAULT_ALGORITHM = 'bubble-sort';
 const DEFAULT_DATA = '22, 11, 43, 5, 29, 18, 38, 14';
@@ -30,6 +31,9 @@ export function AlgoViewLayout() {
   const [speed, setSpeed] = useState(50);
   const [layoutKey, setLayoutKey] = useState(Date.now());
   const [isAiEnabled, setIsAiEnabled] = useState(true);
+  const [graphNodes, setGraphNodes] = useState(DEFAULT_GRAPH_NODES);
+  const [graphEdges, setGraphEdges] = useState(DEFAULT_GRAPH_EDGES);
+
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -37,13 +41,29 @@ export function AlgoViewLayout() {
 
   const parseInputData = useCallback(() => {
     if (algorithm?.category === 'graph') {
-        return null; // Graph data is predefined
+        try {
+            const nodes: GraphNode[] = JSON.parse(graphNodes);
+            const edges: GraphEdge[] = JSON.parse(graphEdges);
+            
+            const adj: Record<string, { node: string, weight: number }[]> = {};
+            nodes.forEach(node => adj[node.id] = []);
+            edges.forEach(edge => {
+                adj[edge.source]?.push({ node: edge.target, weight: edge.weight });
+                adj[edge.target]?.push({ node: edge.source, weight: edge.weight });
+            });
+
+            return { nodes, edges, adj };
+        } catch (e) {
+            console.error("Invalid graph JSON:", e);
+            // Return a default empty graph on parse error
+            return { nodes: [], edges: [], adj: {} };
+        }
     }
     return inputData
       .split(',')
       .map((item) => parseInt(item.trim(), 10))
       .filter((num) => !isNaN(num));
-  }, [inputData, algorithm?.category]);
+  }, [inputData, algorithm?.category, graphNodes, graphEdges]);
   
   const parseTarget = useCallback(() => {
     if (algorithm?.category === 'graph') {
@@ -76,7 +96,7 @@ export function AlgoViewLayout() {
   useEffect(() => {
     setLayoutKey(Date.now()); // Forces re-mount of children to clear their state
     reset();
-  }, [algorithmId, inputData, target, depthLimit, reset]);
+  }, [algorithmId, inputData, target, depthLimit, reset, graphNodes, graphEdges]);
 
   // Effect to reset target when switching to a different algorithm category
   useEffect(() => {
@@ -134,7 +154,7 @@ export function AlgoViewLayout() {
   const handleStepBack = () => {
     if (currentStepIndex > 0) {
       setIsPlaying(false);
-      setCurrentStepIndex(currentStepIndex - 1);
+      setCurrentStepIndex(currentStepIndex + 1);
     }
   };
 
@@ -165,6 +185,10 @@ export function AlgoViewLayout() {
           setSpeed={setSpeed}
           isAiEnabled={isAiEnabled}
           setIsAiEnabled={setIsAiEnabled}
+          graphNodes={graphNodes}
+          setGraphNodes={setGraphNodes}
+          graphEdges={graphEdges}
+          setGraphEdges={setGraphEdges}
         />
       </Sidebar>
       <SidebarInset>

@@ -1,10 +1,18 @@
-import type { AlgorithmStep } from '../types';
-import { createGraph } from './graph-utils';
+import type { AlgorithmStep, Graph } from '../types';
 
-export function dls(inputData: any, targetNodeId: string | null, limit: number): AlgorithmStep[] {
-  const graph = createGraph();
+export function dls(graph: Graph, targetNodeId: string | null, limit: number): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
   const startNodeId = 'A';
+  
+  if (!graph || !graph.nodes || graph.nodes.length === 0) {
+    steps.push({
+      state: { graph: { nodes: [], edges: [], adj: {} } },
+      action: 'error',
+      description: 'Cannot run algorithm. Graph is not defined.',
+      highlight: {},
+    });
+    return steps;
+  }
   
   const addStep = (
     action: string,
@@ -41,6 +49,11 @@ export function dls(inputData: any, targetNodeId: string | null, limit: number):
   if (!targetNodeId) {
     addStep('final', 'No target node specified.', { visited: [], frontier: [], path: [], currentNode: [], found: [] });
     return steps;
+  }
+  
+  if (!graph.adj[startNodeId]) {
+     addStep('final', `Start node ${startNodeId} not in graph.`, { visited: [], frontier: [], path: [], currentNode: [], found: [] });
+     return steps;
   }
 
   let found = false;
@@ -89,7 +102,7 @@ export function dls(inputData: any, targetNodeId: string | null, limit: number):
         continue; // Backtrack
     }
     
-    const neighbors = [...graph.adj[u]].reverse();
+    const neighbors = [...(graph.adj[u] || [])].reverse();
     for (const neighbor of neighbors) {
       const v = neighbor.node;
       if (!visited.has(v)) {
