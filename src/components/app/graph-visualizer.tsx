@@ -50,19 +50,32 @@ export function GraphVisualizer({ step }: GraphVisualizerProps) {
 
           const isPathEdge = path.includes(sourceNode.id) && path.includes(targetNode.id) &&
             (path.indexOf(sourceNode.id) + 1 === path.indexOf(targetNode.id) || path.indexOf(targetNode.id) + 1 === path.indexOf(sourceNode.id));
+          
+          const midX = (sourceNode.x + targetNode.x) / 2;
+          const midY = (sourceNode.y + targetNode.y) / 2;
 
           return (
-            <line
-              key={`edge-${i}`}
-              x1={sourceNode.x}
-              y1={sourceNode.y}
-              x2={targetNode.x}
-              y2={targetNode.y}
-              className={cn(
-                'stroke-muted-foreground transition-all duration-300',
-                isPathEdge ? 'stroke-primary stroke-2' : 'stroke-1'
-              )}
-            />
+            <g key={`edge-group-${i}`}>
+              <line
+                key={`edge-${i}`}
+                x1={sourceNode.x}
+                y1={sourceNode.y}
+                x2={targetNode.x}
+                y2={targetNode.y}
+                className={cn(
+                  'stroke-muted-foreground transition-all duration-300',
+                  isPathEdge ? 'stroke-primary stroke-2' : 'stroke-1'
+                )}
+              />
+              <text
+                x={midX}
+                y={midY - 5}
+                textAnchor="middle"
+                className="text-xs fill-muted-foreground font-semibold"
+              >
+                {edge.weight}
+              </text>
+            </g>
           );
         })}
 

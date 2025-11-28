@@ -80,7 +80,8 @@ export function dfs(inputData: any, targetNodeId: string | null): AlgorithmStep[
     
     // Add neighbors to stack in reverse order to visit them in alphabetical order
     const neighbors = [...graph.adj[u]].reverse();
-    for (const v of neighbors) {
+    for (const neighbor of neighbors) {
+      const v = neighbor.node;
       if (!visited.has(v)) {
         parent[v] = u;
         stack.push(v);

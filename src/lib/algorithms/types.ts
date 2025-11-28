@@ -34,10 +34,11 @@ export type GraphNode = {
 export type GraphEdge = {
   source: string;
   target: string;
+  weight: number;
 };
 
 export type Graph = {
   nodes: GraphNode[];
   edges: GraphEdge[];
-  adj: Record<string, string[]>;
+  adj: Record<string, { node: string, weight: number }[]>;
 };

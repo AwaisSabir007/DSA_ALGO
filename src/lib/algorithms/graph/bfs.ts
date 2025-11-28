@@ -72,7 +72,8 @@ export function bfs(inputData: any, targetNodeId: string | null): AlgorithmStep[
       break;
     }
 
-    for (const v of graph.adj[u]) {
+    for (const neighbor of graph.adj[u]) {
+      const v = neighbor.node;
       if (!visited.has(v)) {
         visited.add(v);
         parent[v] = u;

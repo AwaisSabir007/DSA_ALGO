@@ -12,20 +12,20 @@ export function createGraph(): Graph {
   ];
 
   const edges: GraphEdge[] = [
-    { source: 'A', target: 'B' },
-    { source: 'A', target: 'C' },
-    { source: 'B', target: 'D' },
-    { source: 'C', target: 'E' },
-    { source: 'D', target: 'F' },
-    { source: 'E', target: 'F' },
-    { source: 'F', target: 'G' },
+    { source: 'A', target: 'B', weight: 4 },
+    { source: 'A', target: 'C', weight: 2 },
+    { source: 'B', target: 'D', weight: 5 },
+    { source: 'C', target: 'E', weight: 10 },
+    { source: 'D', target: 'F', weight: 3 },
+    { source: 'E', target: 'F', weight: 4 },
+    { source: 'F', target: 'G', weight: 7 },
   ];
 
-  const adj: Record<string, string[]> = {};
+  const adj: Record<string, { node: string, weight: number }[]> = {};
   nodes.forEach(node => adj[node.id] = []);
   edges.forEach(edge => {
-    adj[edge.source].push(edge.target);
-    adj[edge.target].push(edge.source); // For undirected graph
+    adj[edge.source].push({ node: edge.target, weight: edge.weight });
+    adj[edge.target].push({ node: edge.source, weight: edge.weight }); // For undirected graph
   });
 
   return { nodes, edges, adj };

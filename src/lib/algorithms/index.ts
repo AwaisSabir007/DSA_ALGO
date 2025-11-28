@@ -5,6 +5,7 @@ import { linearSearch } from './searching/linear-search';
 import { binarySearch } from './searching/binary-search';
 import { bfs } from './graph/bfs';
 import { dfs } from './graph/dfs';
+import { ucs } from './graph/ucs';
 import type { Algorithm, AlgorithmStep } from './types';
 
 export const ALGORITHMS: Algorithm[] = [
@@ -49,6 +50,12 @@ export const ALGORITHMS: Algorithm[] = [
         name: 'Depth-First Search',
         category: 'graph',
         description: 'A graph traversal algorithm that explores as far as possible along each branch before backtracking.',
+    },
+    {
+        id: 'ucs',
+        name: 'Uniform Cost Search',
+        category: 'graph',
+        description: 'A graph traversal algorithm that finds the least-cost path from a source to a destination. It explores the node with the lowest path cost first.',
     }
 ];
 
@@ -60,6 +67,7 @@ export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any) => Al
     'binary-search': binarySearch,
     'bfs': bfs,
     'dfs': dfs,
+    'ucs': ucs,
 };
 
 export const ALGORITHM_CATEGORIES = ALGORITHMS.reduce((acc, algo) => {
