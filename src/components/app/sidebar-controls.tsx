@@ -16,10 +16,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp, Sparkles } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import type { AlgorithmCategory } from '@/lib/algorithms/types';
+import { generateGraphFromDescription } from '@/ai/flows/graph-generator';
+import { Skeleton } from '../ui/skeleton';
 
 interface SidebarControlsProps {
   algorithmId: string;
@@ -76,6 +78,24 @@ export function SidebarControls({
   const showTargetInput = algorithmCategory === 'searching' || algorithmCategory === 'graph';
   const showDepthLimitInput = algorithmId === 'dls';
   const showGraphInputs = algorithmCategory === 'graph';
+  const [graphGenDescription, setGraphGenDescription] = React.useState('A simple graph with nodes A, B, C, and D. A connects to B and C. B connects to D.');
+  const [isGeneratingGraph, setIsGeneratingGraph] = React.useState(false);
+  
+  const handleGenerateGraph = async () => {
+    setIsGeneratingGraph(true);
+    try {
+        const result = await generateGraphFromDescription({
+            description: graphGenDescription
+        });
+        setGraphNodes(result.nodes);
+        setGraphEdges(result.edges);
+    } catch (e) {
+        console.error("AI graph generation failed:", e);
+        // You could add a toast notification here to inform the user
+    } finally {
+        setIsGeneratingGraph(false);
+    }
+  };
   
   return (
     <>
@@ -126,6 +146,22 @@ export function SidebarControls({
             )}
             {showGraphInputs && (
                <div className="space-y-4">
+                <div className="space-y-4 p-2 rounded-md border border-dashed border-primary/50 bg-primary/5">
+                    <Label htmlFor='ai-graph-gen' className='flex items-center gap-2 font-semibold text-primary'>
+                        <Sparkles className="text-primary" />
+                        Generate Graph with AI
+                    </Label>
+                    <Textarea
+                        id="ai-graph-gen"
+                        value={graphGenDescription}
+                        onChange={(e) => setGraphGenDescription(e.target.value)}
+                        placeholder='e.g., A graph where A connects to B and C, and B connects to D.'
+                        className="font-code h-24"
+                    />
+                    <Button variant="default" size="sm" className="w-full" onClick={handleGenerateGraph} disabled={isGeneratingGraph}>
+                        {isGeneratingGraph ? <Skeleton className="h-4 w-20" /> : "Generate Graph"}
+                    </Button>
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor='graph-nodes'>Nodes (JSON)</Label>
                   <Textarea
