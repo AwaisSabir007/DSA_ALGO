@@ -24,6 +24,7 @@ export function AIExplainer({
   const [explanation, setExplanation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastExplainedAction, setLastExplainedAction] = useState<string | null>(null);
 
   useEffect(() => {
     if (!currentStep || !isAiEnabled) {
@@ -31,10 +32,10 @@ export function AIExplainer({
         return;
     };
     
-    // Define which actions should trigger a new explanation to avoid rate limiting.
     const significantActions = ['initial', 'swap', 'insert', 'partition', 'update-min'];
+    const currentAction = currentStep.action;
 
-    if (significantActions.includes(currentStep.action)) {
+    if (significantActions.includes(currentAction) && currentAction !== lastExplainedAction) {
         const fetchExplanation = async () => {
           setIsLoading(true);
           setError(null);
@@ -42,9 +43,10 @@ export function AIExplainer({
             const result = await algorithmStepExplainer({
               algorithmName,
               currentState: currentStep.state,
-              previousExplanation: explanation || previousExplanation,
+              previousExplanation,
             });
             setExplanation(result.explanation);
+            setLastExplainedAction(currentAction);
           } catch (e) {
             console.error('AI explanation failed:', e);
             setError('Could not get an explanation from the AI helper.');
@@ -55,11 +57,17 @@ export function AIExplainer({
         };
 
         fetchExplanation();
-    } else if (currentStep.action === 'final') {
+    } else if (currentAction === 'final') {
         setExplanation('The algorithm has completed execution.');
     }
 
-  }, [currentStep, algorithmName, isAiEnabled, explanation, previousExplanation]);
+  }, [currentStep, algorithmName, isAiEnabled, previousExplanation, lastExplainedAction]);
+
+  useEffect(() => {
+    // Reset explanation when algorithm changes
+    setExplanation('');
+    setLastExplainedAction(null);
+  }, [algorithmName]);
 
   return (
     <Card>
