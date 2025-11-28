@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview Generates graph data from a natural language description.
+ * @fileOverview Generates graph data from a natural language description and/or an image.
  *
- * - generateGraphFromDescription - A function that takes a text description and returns structured graph data.
+ * - generateGraph - A function that takes a text description and/or an image and returns structured graph data.
  * - GenerateGraphInput - The input type for the function.
  * - GenerateGraphOutput - The return type for the function.
  */
@@ -13,6 +13,7 @@ import { z } from 'genkit';
 
 const GenerateGraphInputSchema = z.object({
   description: z.string().describe('A natural language description of a graph, including its nodes and connections (edges).'),
+  imageDataUri: z.string().optional().describe("An image of a graph or its description, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type GenerateGraphInput = z.infer<typeof GenerateGraphInputSchema>;
 
@@ -22,7 +23,7 @@ const GenerateGraphOutputSchema = z.object({
 });
 export type GenerateGraphOutput = z.infer<typeof GenerateGraphOutputSchema>;
 
-export async function generateGraphFromDescription(input: GenerateGraphInput): Promise<GenerateGraphOutput> {
+export async function generateGraph(input: GenerateGraphInput): Promise<GenerateGraphOutput> {
   return generateGraphFlow(input);
 }
 
@@ -30,9 +31,9 @@ const generateGraphPrompt = ai.definePrompt({
   name: 'generateGraphPrompt',
   input: { schema: GenerateGraphInputSchema },
   output: { schema: GenerateGraphOutputSchema },
-  prompt: `You are an expert in graph theory and data structures. Your task is to convert a natural language description of a graph into a specific JSON format.
+  prompt: `You are an expert in graph theory and data structures. Your task is to convert a natural language description and/or an image of a graph into a specific JSON format.
 
-The user will provide a description. You must generate two JSON strings: one for the nodes and one for the edges.
+The user will provide a description and/or an image. You must generate two JSON strings: one for the nodes and one for the edges.
 
 **Nodes JSON Format:**
 - An array of objects.
@@ -52,6 +53,13 @@ The user will provide a description. You must generate two JSON strings: one for
 
 **User Description:**
 "{{{description}}}"
+
+{{#if imageDataUri}}
+**User Image:**
+{{media url=imageDataUri}}
+{{/if}}
+
+Analyze the provided text and image to extract the graph structure. If both are provided, use them together. The image might contain a diagram or text.
 
 Produce only the two JSON strings in the specified format. Do not add any extra explanations or text.`,
 });

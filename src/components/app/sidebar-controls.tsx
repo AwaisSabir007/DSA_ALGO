@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import {
   SidebarHeader,
   SidebarContent,
@@ -16,12 +17,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp, Sparkles } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp, Sparkles, Upload, X } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import type { AlgorithmCategory } from '@/lib/algorithms/types';
-import { generateGraphFromDescription } from '@/ai/flows/graph-generator';
+import { generateGraph } from '@/ai/flows/graph-generator';
 import { Skeleton } from '../ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+
 
 interface SidebarControlsProps {
   algorithmId: string;
@@ -80,18 +83,66 @@ export function SidebarControls({
   const showGraphInputs = algorithmCategory === 'graph';
   const [graphGenDescription, setGraphGenDescription] = React.useState('A simple graph with nodes A, B, C, and D. A connects to B and C. B connects to D.');
   const [isGeneratingGraph, setIsGeneratingGraph] = React.useState(false);
+  const [graphImageDataUri, setGraphImageDataUri] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setGraphImageDataUri(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
   
+  const handlePaste = React.useCallback((event: ClipboardEvent) => {
+    const items = event.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    setGraphImageDataUri(e.target?.result as string);
+                    toast({
+                        title: "Image Pasted!",
+                        description: "The image has been pasted and is ready for graph generation.",
+                    });
+                };
+                reader.readAsDataURL(blob);
+            }
+        }
+    }
+  }, [toast]);
+
+  React.useEffect(() => {
+    window.addEventListener('paste', handlePaste);
+    return () => {
+        window.removeEventListener('paste', handlePaste);
+    };
+  }, [handlePaste]);
+
+
   const handleGenerateGraph = async () => {
     setIsGeneratingGraph(true);
     try {
-        const result = await generateGraphFromDescription({
-            description: graphGenDescription
+        const result = await generateGraph({
+            description: graphGenDescription,
+            imageDataUri: graphImageDataUri || undefined,
         });
         setGraphNodes(result.nodes);
         setGraphEdges(result.edges);
     } catch (e) {
         console.error("AI graph generation failed:", e);
-        // You could add a toast notification here to inform the user
+        toast({
+            variant: "destructive",
+            title: "Graph Generation Failed",
+            description: "The AI failed to generate a graph from the provided input.",
+        });
     } finally {
         setIsGeneratingGraph(false);
     }
@@ -158,6 +209,22 @@ export function SidebarControls({
                         placeholder='e.g., A graph where A connects to B and C, and B connects to D.'
                         className="font-code h-24"
                     />
+
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                    <Button variant="outline" size="sm" className="w-full bg-primary-foreground/20" onClick={() => fileInputRef.current?.click()}>
+                        <Upload className="mr-2 h-4 w-4" /> Upload Image
+                    </Button>
+
+                    {graphImageDataUri && (
+                        <div className="relative border rounded-md p-1">
+                             <Image src={graphImageDataUri} alt="Graph preview" width={250} height={150} className="rounded-md object-contain"/>
+                             <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => setGraphImageDataUri(null)}>
+                                <X className="h-4 w-4" />
+                             </Button>
+                        </div>
+                    )}
+
+
                     <Button variant="default" size="sm" className="w-full" onClick={handleGenerateGraph} disabled={isGeneratingGraph}>
                         {isGeneratingGraph ? <Skeleton className="h-4 w-20" /> : "Generate Graph"}
                     </Button>
