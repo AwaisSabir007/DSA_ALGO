@@ -7,6 +7,7 @@ import { bfs } from './graph/bfs';
 import { dfs } from './graph/dfs';
 import { ucs } from './graph/ucs';
 import { dls } from './graph/dls';
+import { bidirectional } from './graph/bidirectional';
 import type { Algorithm, AlgorithmStep } from './types';
 
 export const ALGORITHMS: Algorithm[] = [
@@ -63,6 +64,12 @@ export const ALGORITHMS: Algorithm[] = [
         name: 'Depth-Limited Search',
         category: 'graph',
         description: 'A graph traversal algorithm that explores as far as possible along each branch up to a specified depth limit before backtracking.',
+    },
+    {
+        id: 'bidirectional-search',
+        name: 'Bidirectional Search',
+        category: 'graph',
+        description: 'A search algorithm that runs two simultaneous searches—one forward from the initial state and one backward from the goal—stopping when the two meet.'
     }
 ];
 
@@ -76,6 +83,7 @@ export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any, limit
     'dfs': dfs,
     'ucs': ucs,
     'dls': dls,
+    'bidirectional-search': bidirectional,
 };
 
 export const ALGORITHM_CATEGORIES = ALGORITHMS.reduce((acc, algo) => {

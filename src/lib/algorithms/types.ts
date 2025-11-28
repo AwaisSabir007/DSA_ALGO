@@ -8,7 +8,7 @@ export interface Algorithm {
 }
 
 export interface AlgorithmState {
-  [key: string]: any;
+  [key:string]: any;
 }
 
 export type Highlight = {

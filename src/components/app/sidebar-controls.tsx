@@ -117,7 +117,7 @@ export function SidebarControls({
             )}
             {algorithmCategory === 'graph' && (
                 <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
-                    Graph algorithms run on a predefined graph structure. You can set the target node below.
+                    {algorithmId === 'bidirectional-search' ? 'Bidirectional Search runs from a hardcoded start (A) to your chosen target node.' : 'Graph algorithms run on a predefined graph structure. You can set the target node below.'}
                 </div>
             )}
             {showTargetInput && (

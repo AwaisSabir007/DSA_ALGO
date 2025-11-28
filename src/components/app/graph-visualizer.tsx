@@ -18,9 +18,17 @@ export function GraphVisualizer({ step }: GraphVisualizerProps) {
     path = [],
     currentNode = [],
     found = [],
+    // For bidirectional
+    visitedForward = [],
+    visitedBackward = [],
+    frontierForward = [],
+    frontierBackward = [],
+    intersectionNode = [],
   } = step.highlight;
 
   if (!graph) return null;
+
+  const isBidirectional = visitedForward.length > 0 || visitedBackward.length > 0;
 
   return (
     <div className="w-full h-full flex flex-col justify-center items-center gap-4 p-4 bg-muted/30 rounded-lg border">
@@ -81,11 +89,22 @@ export function GraphVisualizer({ step }: GraphVisualizerProps) {
 
         {/* Nodes */}
         {graph.nodes.map((node: GraphNode) => {
-          const isVisited = visited.includes(node.id);
-          const isFrontier = frontier.includes(node.id);
           const isCurrent = currentNode.includes(node.id);
           const isFound = found.includes(node.id);
           const isPath = path.includes(node.id);
+          const isIntersection = intersectionNode.includes(node.id);
+
+          // Standard search highlights
+          const isVisited = visited.includes(node.id);
+          const isFrontier = frontier.includes(node.id);
+
+          // Bidirectional search highlights
+          const isVisitedF = visitedForward.includes(node.id);
+          const isVisitedB = visitedBackward.includes(node.id);
+          const isFrontierF = frontierForward.includes(node.id);
+          const isFrontierB = frontierBackward.includes(node.id);
+          
+          const isVisitedBoth = isVisitedF && isVisitedB;
 
           return (
             <g key={`node-${node.id}`} transform={`translate(${node.x}, ${node.y})`}>
@@ -93,12 +112,21 @@ export function GraphVisualizer({ step }: GraphVisualizerProps) {
                 r={NODE_RADIUS}
                 className={cn(
                   'stroke-2 transition-all duration-300',
-                  isFound
+                  isIntersection
+                    ? 'fill-yellow-400/80 stroke-yellow-600'
+                    : isFound
                     ? 'fill-green-500/80 stroke-green-700'
                     : isCurrent
                     ? 'fill-accent stroke-primary scale-105'
                     : isPath
                     ? 'fill-primary/50 stroke-primary'
+                    : isBidirectional
+                      ? isVisitedBoth ? 'fill-purple-500/50 stroke-purple-700'
+                      : isVisitedF ? 'fill-blue-500/20 stroke-blue-500'
+                      : isVisitedB ? 'fill-red-500/20 stroke-red-500'
+                      : isFrontierF ? 'fill-blue-500/10 stroke-blue-500/50'
+                      : isFrontierB ? 'fill-red-500/10 stroke-red-500/50'
+                      : 'fill-card stroke-border'
                     : isVisited
                     ? 'fill-secondary stroke-border'
                     : isFrontier
@@ -111,7 +139,7 @@ export function GraphVisualizer({ step }: GraphVisualizerProps) {
                 dy=".3em"
                 className={cn(
                   'text-lg font-bold transition-colors duration-300',
-                  isFound ? 'fill-white' : 'fill-foreground'
+                  isFound || isIntersection ? 'fill-black' : 'fill-foreground'
                 )}
               >
                 {node.id}
