@@ -1,0 +1,143 @@
+'use client';
+
+import React from 'react';
+import {
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarSeparator,
+} from '@/components/ui/sidebar';
+import { ALGORITHMS, ALGORITHM_CATEGORIES } from '@/lib/algorithms';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+
+interface SidebarControlsProps {
+  algorithmId: string;
+  setAlgorithmId: (id: string) => void;
+  inputData: string;
+  setInputData: (data: string) => void;
+  handleRandomize: () => void;
+  handleReset: () => void;
+  isPlaying: boolean;
+  handlePlayPause: () => void;
+  handleStepBack: () => void;
+  handleStepForward: () => void;
+  speed: number;
+  setSpeed: (speed: number) => void;
+  isAiEnabled: boolean;
+  setIsAiEnabled: (enabled: boolean) => void;
+}
+
+export function SidebarControls({
+  algorithmId,
+  setAlgorithmId,
+  inputData,
+  setInputData,
+  handleRandomize,
+  handleReset,
+  isPlaying,
+  handlePlayPause,
+  handleStepBack,
+  handleStepForward,
+  speed,
+  setSpeed,
+  isAiEnabled,
+  setIsAiEnabled
+}: SidebarControlsProps) {
+  return (
+    <>
+      <SidebarHeader>
+        <h2 className="text-2xl font-headline font-bold text-primary">AlgoView</h2>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Algorithm</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <Select value={algorithmId} onValueChange={setAlgorithmId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select an algorithm" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(ALGORITHM_CATEGORIES).map(([category, algos]) => (
+                  <SelectGroup key={category}>
+                    <SelectLabel className="capitalize">{category}</SelectLabel>
+                    {algos.map((algo) => (
+                      <SelectItem key={algo.id} value={algo.id}>
+                        {algo.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Data</SidebarGroupLabel>
+          <SidebarGroupContent className="space-y-2">
+            <Textarea
+              value={inputData}
+              onChange={(e) => setInputData(e.target.value)}
+              placeholder="Enter comma-separated numbers"
+              className="font-code"
+            />
+            <Button variant="secondary" size="sm" className="w-full" onClick={handleRandomize}>
+              <Dna /> Randomize
+            </Button>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+        
+        <SidebarGroup>
+          <SidebarGroupLabel>AI Explainer</SidebarGroupLabel>
+            <SidebarGroupContent className="flex items-center space-x-2">
+                <BrainCircuit className="text-primary" />
+                <Label htmlFor="ai-switch">Enable AI Helper</Label>
+                <Switch id="ai-switch" checked={isAiEnabled} onCheckedChange={setIsAiEnabled} />
+            </SidebarGroupContent>
+        </SidebarGroup>
+
+      </SidebarContent>
+      <SidebarFooter>
+        <div className="p-2 space-y-4">
+          <div>
+            <Label>Speed</Label>
+            <Slider
+              value={[speed]}
+              onValueChange={(value) => setSpeed(value[0])}
+              min={1}
+              max={100}
+              step={1}
+            />
+          </div>
+          <div className="flex justify-center space-x-2">
+            <Button variant="ghost" size="icon" onClick={handleStepBack}>
+              <SkipBack />
+            </Button>
+            <Button variant="default" size="icon" onClick={handlePlayPause}>
+              {isPlaying ? <Pause /> : <Play />}
+            </Button>
+            <Button variant="ghost" size="icon" onClick={handleStepForward}>
+              <SkipForward />
+            </Button>
+          </div>
+          <Button variant="outline" className="w-full" onClick={handleReset}>
+            <RotateCcw /> Reset
+          </Button>
+        </div>
+      </SidebarFooter>
+    </>
+  );
+}
