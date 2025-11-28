@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { algorithmStepExplainer } from '@/ai/flows/algorithm-step-explainer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -26,53 +26,75 @@ export function AIExplainer({
   const [explanation, setExplanation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastExplainedAction, setLastExplainedAction] = useState<string | null>(null);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const fetchExplanation = useCallback(async (step: AlgorithmStep) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await algorithmStepExplainer({
+        algorithmName,
+        currentState: step.state,
+        previousExplanation,
+      });
+      setExplanation(result.explanation);
+    } catch (e) {
+      console.error('AI explanation failed:', e);
+      setError('Could not get an explanation from the AI helper.');
+      setExplanation('');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [algorithmName, previousExplanation]);
 
   useEffect(() => {
+    // Clear any pending API calls when component unmounts or dependencies change
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    // Always clear previous timeout
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+    setIsLoading(false); // Cancel loading state if a new step comes in
+
     if (!currentStep || !isAiEnabled || isPlaying) {
       if (isPlaying) {
         setExplanation('AI explanations are paused during playback.');
       } else {
-        setExplanation('');
+         // Reset explanation when algorithm is not running or AI is off
+         if (explanation !== 'The algorithm has completed execution.') {
+            setExplanation('');
+         }
       }
       return;
     }
-
-    const significantActions = ['initial', 'swap', 'insert', 'partition', 'update-min', 'visit', 'discover', 'found', 'limit'];
+    
+    const significantActions = ['initial', 'swap', 'insert', 'partition', 'update-min', 'visit', 'discover', 'found', 'limit', 'compare', 'select'];
     const currentAction = currentStep.action;
 
-    if (significantActions.includes(currentAction) && currentAction !== lastExplainedAction) {
-      const fetchExplanation = async () => {
-        setIsLoading(true);
-        setError(null);
-        try {
-          const result = await algorithmStepExplainer({
-            algorithmName,
-            currentState: currentStep.state,
-            previousExplanation,
-          });
-          setExplanation(result.explanation);
-          setLastExplainedAction(currentAction);
-        } catch (e) {
-          console.error('AI explanation failed:', e);
-          setError('Could not get an explanation from the AI helper.');
-          setExplanation('');
-        } finally {
-          setIsLoading(false);
-        }
-      };
-
-      fetchExplanation();
-    } else if (currentAction === 'final') {
-      setExplanation('The algorithm has completed execution.');
-      setLastExplainedAction(null); // Reset for next run
+    if (currentAction === 'final') {
+        setExplanation('The algorithm has completed execution.');
+    } else if (significantActions.includes(currentAction)) {
+      setIsLoading(true); // Show loading skeleton immediately
+      debounceTimeoutRef.current = setTimeout(() => {
+        fetchExplanation(currentStep);
+      }, 300); // 300ms debounce delay
     }
-  }, [currentStep, algorithmName, isAiEnabled, previousExplanation, lastExplainedAction, isPlaying]);
+
+  }, [currentStep, isAiEnabled, isPlaying, fetchExplanation, explanation]);
 
   useEffect(() => {
     // Reset explanation when algorithm changes
     setExplanation('');
-    setLastExplainedAction(null);
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
   }, [algorithmName]);
 
   return (
