@@ -25,7 +25,6 @@ class PriorityQueue<T> {
 
 export function greedy(graph: Graph, targetNodeId: string | null): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
-  const startNodeId = 'A';
   
   if (!graph || !graph.nodes || graph.nodes.length === 0) {
     steps.push({
@@ -37,6 +36,8 @@ export function greedy(graph: Graph, targetNodeId: string | null): AlgorithmStep
     return steps;
   }
   
+  const startNodeId = graph.nodes[0].id;
+
   const addStep = (
     action: string,
     description: string,

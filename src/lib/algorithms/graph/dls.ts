@@ -2,7 +2,6 @@ import type { AlgorithmStep, Graph } from '../types';
 
 export function dls(graph: Graph, targetNodeId: string | null, limit: number): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
-  const startNodeId = 'A';
   
   if (!graph || !graph.nodes || graph.nodes.length === 0) {
     steps.push({
@@ -14,6 +13,8 @@ export function dls(graph: Graph, targetNodeId: string | null, limit: number): A
     return steps;
   }
   
+  const startNodeId = graph.nodes[0].id;
+
   const addStep = (
     action: string,
     description: string,

@@ -265,12 +265,12 @@ export function SidebarControls({
             )}
             {algorithmCategory === 'graph' && algorithmId !== 'bidirectional-search' && (
                 <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
-                    Graph algorithms start from node 'A' by default.
+                    Graph algorithms start from the first node defined in the Nodes JSON.
                 </div>
             )}
             {algorithmId === 'bidirectional-search' && (
                 <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
-                    Bidirectional Search runs from a hardcoded start (A) to your chosen target node.
+                    Bidirectional Search runs from the first node to your chosen target node.
                 </div>
             )}
             {showTargetInput && (

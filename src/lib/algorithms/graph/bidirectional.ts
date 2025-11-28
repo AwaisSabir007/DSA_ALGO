@@ -2,7 +2,6 @@ import type { AlgorithmStep, Graph } from '../types';
 
 export function bidirectional(graph: Graph, targetNodeId: string | null): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
-  const startNodeId = 'A';
   
   if (!graph || !graph.nodes || graph.nodes.length === 0) {
     steps.push({
@@ -13,6 +12,8 @@ export function bidirectional(graph: Graph, targetNodeId: string | null): Algori
     });
     return steps;
   }
+  
+  const startNodeId = graph.nodes[0].id;
 
   const addStep = (
     action: string,
