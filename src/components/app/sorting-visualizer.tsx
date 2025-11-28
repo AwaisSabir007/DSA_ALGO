@@ -10,7 +10,7 @@ interface SortingVisualizerProps {
 
 export function SortingVisualizer({ step }: SortingVisualizerProps) {
   const array = step.state.array as number[] || [];
-  const { comparing = [], swapping = [], sorted = [] } = step.highlight;
+  const { comparing = [], swapping = [], sorted = [], min = [] } = step.highlight;
   const maxValue = Math.max(...array, 1);
 
   return (
@@ -20,9 +20,13 @@ export function SortingVisualizer({ step }: SortingVisualizerProps) {
         const isComparing = comparing.includes(index);
         const isSwapping = swapping.includes(index);
         const isSorted = sorted.includes(index);
+        const isMin = min.includes(index);
 
         return (
-          <div key={index} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
+          <div key={index} className="flex-1 flex flex-col items-center justify-end gap-1 h-full relative">
+            {isMin && (
+              <div className="absolute -top-5 text-xs font-bold text-primary animate-bounce">MIN</div>
+            )}
             <div
               className={cn(
                 'w-full rounded-t-sm transition-all duration-300 ease-in-out',
