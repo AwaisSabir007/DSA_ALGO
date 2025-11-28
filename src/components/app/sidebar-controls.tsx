@@ -86,6 +86,7 @@ export function SidebarControls({
   const [graphImageDataUri, setGraphImageDataUri] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const debounceTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -148,6 +149,17 @@ export function SidebarControls({
     }
   }, [graphGenDescription, graphImageDataUri, setGraphNodes, setGraphEdges, toast]);
   
+  const debouncedGraphGeneration = React.useCallback(() => {
+    if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+    }
+    setIsGeneratingGraph(true);
+    debounceTimeoutRef.current = setTimeout(() => {
+        handleGenerateGraph();
+    }, 500); // 500ms delay
+  }, [handleGenerateGraph]);
+
+
   return (
     <>
       <SidebarHeader>
@@ -225,7 +237,7 @@ export function SidebarControls({
                     )}
 
 
-                    <Button variant="default" size="sm" className="w-full" onClick={handleGenerateGraph} disabled={isGeneratingGraph}>
+                    <Button variant="default" size="sm" className="w-full" onClick={debouncedGraphGeneration} disabled={isGeneratingGraph}>
                         {isGeneratingGraph ? <Skeleton className="h-4 w-20" /> : "Generate Graph"}
                     </Button>
                 </div>
