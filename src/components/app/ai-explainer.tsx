@@ -13,6 +13,7 @@ interface AIExplainerProps {
   algorithmName: string;
   currentStep?: AlgorithmStep;
   previousExplanation?: string;
+  isPlaying: boolean;
 }
 
 export function AIExplainer({
@@ -20,6 +21,7 @@ export function AIExplainer({
   algorithmName,
   currentStep,
   previousExplanation,
+  isPlaying,
 }: AIExplainerProps) {
   const [explanation, setExplanation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -27,41 +29,45 @@ export function AIExplainer({
   const [lastExplainedAction, setLastExplainedAction] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!currentStep || !isAiEnabled) {
+    if (!currentStep || !isAiEnabled || isPlaying) {
+      if (isPlaying) {
+        setExplanation('AI explanations are paused during playback.');
+      } else {
         setExplanation('');
-        return;
-    };
-    
-    const significantActions = ['initial', 'swap', 'insert', 'partition', 'update-min'];
+      }
+      return;
+    }
+
+    const significantActions = ['initial', 'swap', 'insert', 'partition', 'update-min', 'visit', 'discover', 'found', 'limit'];
     const currentAction = currentStep.action;
 
     if (significantActions.includes(currentAction) && currentAction !== lastExplainedAction) {
-        const fetchExplanation = async () => {
-          setIsLoading(true);
-          setError(null);
-          try {
-            const result = await algorithmStepExplainer({
-              algorithmName,
-              currentState: currentStep.state,
-              previousExplanation,
-            });
-            setExplanation(result.explanation);
-            setLastExplainedAction(currentAction);
-          } catch (e) {
-            console.error('AI explanation failed:', e);
-            setError('Could not get an explanation from the AI helper.');
-            setExplanation('');
-          } finally {
-            setIsLoading(false);
-          }
-        };
+      const fetchExplanation = async () => {
+        setIsLoading(true);
+        setError(null);
+        try {
+          const result = await algorithmStepExplainer({
+            algorithmName,
+            currentState: currentStep.state,
+            previousExplanation,
+          });
+          setExplanation(result.explanation);
+          setLastExplainedAction(currentAction);
+        } catch (e) {
+          console.error('AI explanation failed:', e);
+          setError('Could not get an explanation from the AI helper.');
+          setExplanation('');
+        } finally {
+          setIsLoading(false);
+        }
+      };
 
-        fetchExplanation();
+      fetchExplanation();
     } else if (currentAction === 'final') {
-        setExplanation('The algorithm has completed execution.');
+      setExplanation('The algorithm has completed execution.');
+      setLastExplainedAction(null); // Reset for next run
     }
-
-  }, [currentStep, algorithmName, isAiEnabled, previousExplanation, lastExplainedAction]);
+  }, [currentStep, algorithmName, isAiEnabled, previousExplanation, lastExplainedAction, isPlaying]);
 
   useEffect(() => {
     // Reset explanation when algorithm changes
@@ -79,15 +85,15 @@ export function AIExplainer({
       </CardHeader>
       <CardContent>
         {!isAiEnabled ? (
-            <Alert variant="default" className="bg-muted/50">
-                <AlertTitle>AI Explainer Disabled</AlertTitle>
-                <AlertDescription>Enable the AI helper in the sidebar to get real-time explanations.</AlertDescription>
-            </Alert>
+          <Alert variant="default" className="bg-muted/50">
+            <AlertTitle>AI Explainer Disabled</AlertTitle>
+            <AlertDescription>Enable the AI helper in the sidebar to get real-time explanations.</AlertDescription>
+          </Alert>
         ) : error ? (
-            <Alert variant="destructive">
-                <AlertTitle>Error</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-            </Alert>
+          <Alert variant="destructive">
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : isLoading ? (
           <div className="space-y-2">
             <Skeleton className="h-4 w-full" />

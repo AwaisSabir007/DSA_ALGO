@@ -49,7 +49,11 @@ export function AlgoViewLayout() {
             nodes.forEach(node => adj[node.id] = []);
             edges.forEach(edge => {
                 adj[edge.source]?.push({ node: edge.target, weight: edge.weight });
-                adj[edge.target]?.push({ node: edge.source, weight: edge.weight });
+                // For undirected graphs, add the reverse edge if it's not a bidirectional-search
+                if (algorithmId !== 'bidirectional-search') {
+                  if (!adj[edge.target]) adj[edge.target] = [];
+                  adj[edge.target]?.push({ node: edge.source, weight: edge.weight });
+                }
             });
 
             return { nodes, edges, adj };
@@ -63,7 +67,7 @@ export function AlgoViewLayout() {
       .split(',')
       .map((item) => parseInt(item.trim(), 10))
       .filter((num) => !isNaN(num));
-  }, [inputData, algorithm?.category, graphNodes, graphEdges]);
+  }, [inputData, algorithm?.category, graphNodes, graphEdges, algorithmId]);
   
   const parseTarget = useCallback(() => {
     if (algorithm?.category === 'graph') {
@@ -154,12 +158,12 @@ export function AlgoViewLayout() {
   const handleStepBack = () => {
     if (currentStepIndex > 0) {
       setIsPlaying(false);
-      setCurrentStepIndex(currentStepIndex + 1);
+      setCurrentStepIndex(currentStepIndex - 1);
     }
   };
 
   const currentStep = steps[currentStepIndex];
-  const previousExplanation = steps[currentStepIndex - 1]?.description;
+  const previousExplanation = steps[currentStepIndex > 1 ? currentStepIndex - 2 : 0]?.description;
 
 
   return (
@@ -215,6 +219,7 @@ export function AlgoViewLayout() {
                 algorithmName={algorithm?.name || ''}
                 currentStep={currentStep}
                 previousExplanation={previousExplanation}
+                isPlaying={isPlaying}
             />
           </div>
         </div>

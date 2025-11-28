@@ -127,7 +127,7 @@ export function SidebarControls({
   }, [handlePaste]);
 
 
-  const handleGenerateGraph = async () => {
+  const handleGenerateGraph = React.useCallback(async () => {
     setIsGeneratingGraph(true);
     try {
         const result = await generateGraph({
@@ -146,7 +146,7 @@ export function SidebarControls({
     } finally {
         setIsGeneratingGraph(false);
     }
-  };
+  }, [graphGenDescription, graphImageDataUri, setGraphNodes, setGraphEdges, toast]);
   
   return (
     <>
