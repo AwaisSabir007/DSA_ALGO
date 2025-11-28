@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 
 const DEFAULT_ALGORITHM = 'bubble-sort';
 const DEFAULT_DATA = '22, 11, 43, 5, 29, 18, 38, 14';
+const DEFAULT_TARGET = '18';
 
 function generateRandomArray(size: number, max: number): number[] {
   return Array.from({ length: size }, () => Math.floor(Math.random() * max) + 1);
@@ -20,6 +21,7 @@ function generateRandomArray(size: number, max: number): number[] {
 export function AlgoViewLayout() {
   const [algorithmId, setAlgorithmId] = useState(DEFAULT_ALGORITHM);
   const [inputData, setInputData] = useState(DEFAULT_DATA);
+  const [target, setTarget] = useState(DEFAULT_TARGET);
   const [data, setData] = useState<number[]>([]);
   const [steps, setSteps] = useState<AlgorithmStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -38,6 +40,12 @@ export function AlgoViewLayout() {
       .map((item) => parseInt(item.trim(), 10))
       .filter((num) => !isNaN(num));
   }, [inputData]);
+  
+  const parseTarget = useCallback(() => {
+    const num = parseInt(target.trim(), 10);
+    return isNaN(num) ? null : num;
+  }, [target]);
+
 
   const reset = useCallback(() => {
     setIsPlaying(false);
@@ -45,21 +53,22 @@ export function AlgoViewLayout() {
       clearTimeout(timerRef.current);
     }
     const parsedData = parseInputData();
+    const parsedTarget = parseTarget();
     setData(parsedData);
     const runner = ALGORITHM_RUNNERS[algorithmId];
     if (runner) {
-      const newSteps = runner(parsedData);
+      const newSteps = runner(parsedData, parsedTarget);
       setSteps(newSteps);
     } else {
       setSteps([]);
     }
     setCurrentStepIndex(0);
-  }, [algorithmId, parseInputData]);
+  }, [algorithmId, parseInputData, parseTarget]);
 
   useEffect(() => {
     setLayoutKey(Date.now());
     reset();
-  }, [algorithmId, inputData, reset]);
+  }, [algorithmId, inputData, target, reset]);
 
   const handleRandomize = useCallback(() => {
     const randomArray = generateRandomArray(8, 50);
@@ -109,7 +118,8 @@ export function AlgoViewLayout() {
   };
 
   const currentStep = steps[currentStepIndex];
-  const previousExplanation = currentStepIndex > 0 ? steps[currentStepIndex - 1]?.description : undefined;
+  const previousExplanation = currentStepIndex > 1 ? steps[currentStepIndex - 1]?.description : undefined;
+
 
   return (
     <SidebarProvider>
@@ -117,8 +127,11 @@ export function AlgoViewLayout() {
         <SidebarControls
           algorithmId={algorithmId}
           setAlgorithmId={setAlgorithmId}
+          algorithmCategory={algorithm?.category}
           inputData={inputData}
           setInputData={setInputData}
+          target={target}
+          setTarget={setTarget}
           handleRandomize={handleRandomize}
           handleReset={reset}
           isPlaying={isPlaying}

@@ -16,14 +16,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
+import type { AlgorithmCategory } from '@/lib/algorithms/types';
 
 interface SidebarControlsProps {
   algorithmId: string;
   setAlgorithmId: (id: string) => void;
+  algorithmCategory?: AlgorithmCategory;
   inputData: string;
   setInputData: (data: string) => void;
+  target: string;
+  setTarget: (target: string) => void;
   handleRandomize: () => void;
   handleReset: () => void;
   isPlaying: boolean;
@@ -39,8 +44,11 @@ interface SidebarControlsProps {
 export function SidebarControls({
   algorithmId,
   setAlgorithmId,
+  algorithmCategory,
   inputData,
   setInputData,
+  target,
+  setTarget,
   handleRandomize,
   handleReset,
   isPlaying,
@@ -92,6 +100,18 @@ export function SidebarControls({
               placeholder="Enter comma-separated numbers"
               className="font-code"
             />
+            {algorithmCategory === 'searching' && (
+              <div className="space-y-1">
+                 <Label htmlFor='target' className='flex items-center gap-2'><Search className="text-primary"/> Target Value</Label>
+                 <Input 
+                  id="target"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                  placeholder="Enter a number to find"
+                  className="font-code"
+                />
+              </div>
+            )}
             <Button variant="secondary" size="sm" className="w-full" onClick={handleRandomize}>
               <Dna /> Randomize
             </Button>

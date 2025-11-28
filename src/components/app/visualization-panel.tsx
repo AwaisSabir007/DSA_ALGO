@@ -4,6 +4,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { SortingVisualizer } from './sorting-visualizer';
+import { SearchingVisualizer } from './searching-visualizer';
 import type { Algorithm, AlgorithmStep } from '@/lib/algorithms/types';
 
 interface VisualizationPanelProps {
@@ -23,6 +24,29 @@ export function VisualizationPanel({
 }: VisualizationPanelProps) {
   const progress = totalSteps > 1 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0;
 
+  const renderVisualizer = () => {
+    if (!algorithm || !currentStep) {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center bg-muted/50 rounded-lg">
+          <p className="text-muted-foreground">Select an algorithm and press Start</p>
+        </div>
+      );
+    }
+
+    switch (algorithm.category) {
+      case 'sorting':
+        return <SortingVisualizer step={currentStep} />;
+      case 'searching':
+        return <SearchingVisualizer step={currentStep} />;
+      default:
+        return (
+          <div className="absolute inset-0 flex items-center justify-center bg-muted/50 rounded-lg">
+            <p className="text-muted-foreground">No visualizer available for this algorithm category.</p>
+          </div>
+        );
+    }
+  };
+
   return (
     <Card className="flex-grow flex flex-col">
       <CardHeader>
@@ -31,12 +55,7 @@ export function VisualizationPanel({
       </CardHeader>
       <CardContent className="flex-grow flex flex-col space-y-4">
         <div className="relative flex-grow min-h-[250px] md:min-h-[300px]">
-          {algorithm?.category === 'sorting' && currentStep && <SortingVisualizer step={currentStep} />}
-          {!algorithm && (
-             <div className="absolute inset-0 flex items-center justify-center bg-muted/50 rounded-lg">
-                <p className="text-muted-foreground">Select an algorithm and press Start</p>
-            </div>
-          )}
+          {renderVisualizer()}
         </div>
         <div className="space-y-2">
             <div className="flex justify-between text-sm text-muted-foreground">
