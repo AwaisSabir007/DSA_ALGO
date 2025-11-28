@@ -31,9 +31,10 @@ export function AIExplainer({
         return;
     };
     
-    // Only fetch new explanation if the action changes (e.g., from compare to swap)
-    // or if it's the first step.
-    if (currentStep.action === 'initial' || (currentStep.action !== 'compare' && currentStep.action !== 'final')) {
+    // Define which actions should trigger a new explanation to avoid rate limiting.
+    const significantActions = ['initial', 'swap', 'insert', 'partition', 'update-min'];
+
+    if (significantActions.includes(currentStep.action)) {
         const fetchExplanation = async () => {
           setIsLoading(true);
           setError(null);
@@ -58,7 +59,7 @@ export function AIExplainer({
         setExplanation('The algorithm has completed execution.');
     }
 
-  }, [currentStep, algorithmName, isAiEnabled]);
+  }, [currentStep, algorithmName, isAiEnabled, explanation, previousExplanation]);
 
   return (
     <Card>
