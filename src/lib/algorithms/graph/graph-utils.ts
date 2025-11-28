@@ -2,13 +2,13 @@ import type { Graph, GraphNode, GraphEdge } from '../types';
 
 export function createGraph(): Graph {
   const nodes: GraphNode[] = [
-    { id: 'A', x: 50, y: 150 },
-    { id: 'B', x: 150, y: 50 },
-    { id: 'C', x: 150, y: 250 },
-    { id: 'D', x: 250, y: 50 },
-    { id: 'E', x: 250, y: 250 },
-    { id: 'F', x: 350, y: 150 },
-    { id: 'G', x: 450, y: 150 },
+    { id: 'A', x: 50, y: 150, heuristic: 38 },
+    { id: 'B', x: 150, y: 50, heuristic: 32 },
+    { id: 'C', x: 150, y: 250, heuristic: 32 },
+    { id: 'D', x: 250, y: 50, heuristic: 22 },
+    { id: 'E', x: 250, y: 250, heuristic: 22 },
+    { id: 'F', x: 350, y: 150, heuristic: 10 },
+    { id: 'G', x: 450, y: 150, heuristic: 0 },
   ];
 
   const edges: GraphEdge[] = [

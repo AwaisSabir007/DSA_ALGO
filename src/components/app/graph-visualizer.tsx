@@ -134,6 +134,15 @@ export function GraphVisualizer({ step }: GraphVisualizerProps) {
                     : 'fill-card stroke-border'
                 )}
               />
+              {node.heuristic !== undefined && (
+                <text 
+                  textAnchor="middle" 
+                  dy={-NODE_RADIUS - 5}
+                  className="text-xs font-mono fill-primary"
+                >
+                  h={node.heuristic}
+                </text>
+              )}
               <text
                 textAnchor="middle"
                 dy=".3em"

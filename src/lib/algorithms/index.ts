@@ -8,6 +8,7 @@ import { dfs } from './graph/dfs';
 import { ucs } from './graph/ucs';
 import { dls } from './graph/dls';
 import { bidirectional } from './graph/bidirectional';
+import { greedy } from './graph/greedy';
 import type { Algorithm, AlgorithmStep } from './types';
 
 export const ALGORITHMS: Algorithm[] = [
@@ -70,6 +71,12 @@ export const ALGORITHMS: Algorithm[] = [
         name: 'Bidirectional Search',
         category: 'graph',
         description: 'A search algorithm that runs two simultaneous searches—one forward from the initial state and one backward from the goal—stopping when the two meet.'
+    },
+    {
+        id: 'greedy-bfs',
+        name: 'Greedy Best-First Search',
+        category: 'graph',
+        description: 'An informed search algorithm that expands the node that is estimated to be closest to the goal, according to a specified heuristic.'
     }
 ];
 
@@ -84,6 +91,7 @@ export const ALGORITHM_RUNNERS: { [key: string]: (data: any, target?: any, limit
     'ucs': ucs,
     'dls': dls,
     'bidirectional-search': bidirectional,
+    'greedy-bfs': greedy,
 };
 
 export const ALGORITHM_CATEGORIES = ALGORITHMS.reduce((acc, algo) => {

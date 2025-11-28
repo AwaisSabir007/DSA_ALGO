@@ -29,6 +29,7 @@ export type GraphNode = {
   id: string;
   x: number;
   y: number;
+  heuristic?: number;
 };
 
 export type GraphEdge = {
