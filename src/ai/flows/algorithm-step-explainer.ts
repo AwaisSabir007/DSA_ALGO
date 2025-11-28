@@ -29,13 +29,17 @@ export async function algorithmStepExplainer(input: AlgorithmStepExplainerInput)
 
 const algorithmStepExplainerPrompt = ai.definePrompt({
   name: 'algorithmStepExplainerPrompt',
-  input: {schema: AlgorithmStepExplainerInputSchema},
+  input: {schema: z.object({
+    algorithmName: z.string(),
+    currentStateString: z.string(),
+    previousExplanation: z.string().optional(),
+  })},
   output: {schema: AlgorithmStepExplainerOutputSchema},
   prompt: `You are an expert computer science tutor, skilled at explaining algorithms in simple terms.
 
   The user is running the '{{algorithmName}}' algorithm, and this is the current state:
   \`\`\`json
-  {{{JSON.stringify currentState}}}
+  {{{currentStateString}}}
   \`\`\`
 
   Previous explanation: {{previousExplanation}}
@@ -57,8 +61,11 @@ const algorithmStepExplainerFlow = ai.defineFlow(
     inputSchema: AlgorithmStepExplainerInputSchema,
     outputSchema: AlgorithmStepExplainerOutputSchema,
   },
-  async input => {
-    const {output} = await algorithmStepExplainerPrompt(input);
+  async (input) => {
+    const {output} = await algorithmStepExplainerPrompt({
+      ...input,
+      currentStateString: JSON.stringify(input.currentState, null, 2),
+    });
     return output!;
   }
 );
