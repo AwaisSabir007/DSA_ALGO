@@ -102,15 +102,27 @@ export function AlgoViewLayout() {
     reset();
   }, [algorithmId, inputData, target, depthLimit, reset, graphNodes, graphEdges]);
 
-  // Effect to reset target when switching to a different algorithm category
+  // Intelligent target selection for graphs
   useEffect(() => {
-    const newAlgorithm = ALGORITHMS.find(a => a.id === algorithmId);
-    if (newAlgorithm?.category === 'graph') {
-        setTarget('G');
-    } else if (newAlgorithm?.category === 'searching') {
+    const currentAlgo = ALGORITHMS.find(a => a.id === algorithmId);
+    if (currentAlgo?.category === 'graph') {
+        try {
+            const nodes = JSON.parse(graphNodes);
+            if (nodes.length > 0) {
+                // If the current target isn't in the new graph, default to the last node
+                const targetExists = nodes.some((n: any) => n.id === target);
+                if (!targetExists) {
+                    const lastNodeId = nodes[nodes.length - 1].id;
+                    setTarget(lastNodeId);
+                }
+            }
+        } catch (e) {
+            // Fallback
+        }
+    } else if (currentAlgo?.category === 'searching' && target === 'G') {
         setTarget('18');
     }
-  }, [algorithmId]);
+  }, [algorithmId, graphNodes, target]);
 
 
   const handleRandomize = useCallback(() => {
@@ -208,8 +220,8 @@ export function AlgoViewLayout() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <Card className="lg:col-span-2">
                 <CardContent className="p-4">
-                    <h3 className="font-headline text-lg font-semibold mb-2">Code</h3>
-                    <pre className="font-code bg-muted p-4 rounded-md text-sm overflow-x-auto">
+                    <h3 className="font-headline text-lg font-semibold mb-2">Code Step</h3>
+                    <pre className="font-code bg-muted p-4 rounded-md text-sm overflow-x-auto min-h-[100px] flex items-center">
                         <code>{currentStep?.description || 'Start the algorithm to see the steps.'}</code>
                     </pre>
                 </CardContent>

@@ -18,7 +18,7 @@ const GenerateGraphInputSchema = z.object({
 export type GenerateGraphInput = z.infer<typeof GenerateGraphInputSchema>;
 
 const GenerateGraphOutputSchema = z.object({
-  nodes: z.string().describe('A JSON string representing an array of graph nodes. Each node should have an id (string), x (number), and y (number). Heuristics are optional. Example: \'[{"id": "A", "x": 50, "y": 50, "heuristic": 10}, ...]\''),
+  nodes: z.string().describe('A JSON string representing an array of graph nodes. Each node should have an id (string), x (number), and y (number). Heuristics are optional. Example: \'[{"id": "A", "x": 250, "y": 50, "heuristic": 10}, ...]\''),
   edges: z.string().describe('A JSON string representing an array of graph edges. Each edge should have a source (string), target (string), and weight (number). Example: \'[{"source": "A", "target": "B", "weight": 5}, ...]\''),
 });
 export type GenerateGraphOutput = z.infer<typeof GenerateGraphOutputSchema>;
@@ -38,18 +38,18 @@ The user will provide a description and/or an image. You must generate two JSON 
 **Nodes JSON Format:**
 - An array of objects.
 - Each object must have:
-  - "id": A unique string identifier for the node (e.g., "A", "B").
+  - "id": A unique string identifier for the node (e.g., "V1", "V2").
   - "x": A number for the horizontal position (between 0 and 500).
   - "y": A number for the vertical position (between 0 and 300).
-- Distribute the nodes to create a clear, visually appealing layout. Avoid overlapping nodes. Try to place parent nodes above child nodes.
-- If the user mentions heuristics or the goal is specified, calculate a simple heuristic for each node (e.g., an estimated distance or a simple integer value) and add a "heuristic" property.
+- **Layout Logic**: Distribute nodes hierarchically (top-to-bottom) if the structure is tree-like. Avoid overlapping.
+- If the goal is specified or heuristics are mentioned, calculate a heuristic for each node (e.g., estimated distance to goal) and add a "heuristic" property.
 
 **Edges JSON Format:**
 - An array of objects.
 - Each object must have:
   - "source": The "id" of the starting node.
   - "target": The "id" of the ending node.
-  - "weight": A number representing the cost or distance of the connection. If not specified, default to 1.
+  - "weight": A number representing the cost/distance. Default to 1 if not specified.
 
 **User Description:**
 "{{{description}}}"
@@ -59,9 +59,7 @@ The user will provide a description and/or an image. You must generate two JSON 
 {{media url=imageDataUri}}
 {{/if}}
 
-Analyze the provided text and image to extract the graph structure. If both are provided, use them together. The image might contain a diagram or text.
-
-Produce only the two JSON strings in the specified format. Do not add any extra explanations or text.`,
+Analyze the text and image carefully. Identify all nodes and their connections. Return only the two JSON strings.`,
 });
 
 const generateGraphFlow = ai.defineFlow(
@@ -71,6 +69,7 @@ const generateGraphFlow = ai.defineFlow(
     outputSchema: GenerateGraphOutputSchema,
   },
   async (input) => {
+    // Using a multimodal model to handle potential image input
     const { output } = await generateGraphPrompt(input);
     return output!;
   }

@@ -17,7 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp, Sparkles, Upload, X } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipBack, SkipForward, Dna, BrainCircuit, Search, Route, ArrowDownUp, Sparkles, Upload, X, ImageIcon } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import type { AlgorithmCategory } from '@/lib/algorithms/types';
@@ -81,7 +81,7 @@ export function SidebarControls({
   const showTargetInput = algorithmCategory === 'searching' || algorithmCategory === 'graph';
   const showDepthLimitInput = algorithmId === 'dls';
   const showGraphInputs = algorithmCategory === 'graph';
-  const [graphGenDescription, setGraphGenDescription] = React.useState('A simple graph with nodes A, B, C, and D. A connects to B and C. B connects to D.');
+  const [graphGenDescription, setGraphGenDescription] = React.useState('A graph where nodes represent cities and connections have weights representing distances.');
   const [isGeneratingGraph, setIsGeneratingGraph] = React.useState(false);
   const [graphImageDataUri, setGraphImageDataUri] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -94,6 +94,10 @@ export function SidebarControls({
       const reader = new FileReader();
       reader.onload = (e) => {
         setGraphImageDataUri(e.target?.result as string);
+        toast({
+            title: "Image Uploaded",
+            description: "AI will analyze this image to generate your graph.",
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -110,8 +114,8 @@ export function SidebarControls({
                 reader.onload = (e) => {
                     setGraphImageDataUri(e.target?.result as string);
                     toast({
-                        title: "Image Pasted!",
-                        description: "The image has been pasted and is ready for graph generation.",
+                        title: "Image Pasted",
+                        description: "AI will analyze this screenshot to generate your graph.",
                     });
                 };
                 reader.readAsDataURL(blob);
@@ -129,6 +133,7 @@ export function SidebarControls({
 
 
   const handleGenerateGraph = React.useCallback(async () => {
+    if (isGeneratingGraph) return;
     setIsGeneratingGraph(true);
     try {
         const result = await generateGraph({
@@ -137,46 +142,54 @@ export function SidebarControls({
         });
         setGraphNodes(result.nodes);
         setGraphEdges(result.edges);
+        toast({
+            title: "Graph Generated",
+            description: "The graph structure has been updated based on your input.",
+        });
     } catch (e) {
         console.error("AI graph generation failed:", e);
         toast({
             variant: "destructive",
-            title: "Graph Generation Failed",
-            description: "The AI failed to generate a graph from the provided input.",
+            title: "Generation Failed",
+            description: "Could not generate graph. Please check your description or try again.",
         });
     } finally {
         setIsGeneratingGraph(false);
     }
-  }, [graphGenDescription, graphImageDataUri, setGraphNodes, setGraphEdges, toast]);
+  }, [graphGenDescription, graphImageDataUri, setGraphNodes, setGraphEdges, toast, isGeneratingGraph]);
   
   const debouncedGraphGeneration = React.useCallback(() => {
     if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
     }
-    setIsGeneratingGraph(true);
     debounceTimeoutRef.current = setTimeout(() => {
         handleGenerateGraph();
-    }, 500); // 500ms delay
+    }, 500);
   }, [handleGenerateGraph]);
 
 
   return (
     <>
       <SidebarHeader>
-        <h2 className="text-2xl font-headline font-bold text-primary">AlgoView</h2>
+        <div className="flex items-center gap-2 px-2 py-4">
+            <div className="bg-primary p-2 rounded-lg">
+                <Route className="text-primary-foreground h-6 w-6" />
+            </div>
+            <h2 className="text-2xl font-headline font-bold text-primary">AlgoView</h2>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Algorithm</SidebarGroupLabel>
+          <SidebarGroupLabel>Algorithm Selection</SidebarGroupLabel>
           <SidebarGroupContent>
             <Select value={algorithmId} onValueChange={setAlgorithmId}>
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select an algorithm" />
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(ALGORITHM_CATEGORIES).map(([category, algos]) => (
                   <SelectGroup key={category}>
-                    <SelectLabel className="capitalize">{category}</SelectLabel>
+                    <SelectLabel className="capitalize font-bold text-primary">{category}</SelectLabel>
                     {algos.map((algo) => (
                       <SelectItem key={algo.id} value={algo.id}>
                         {algo.name}
@@ -192,115 +205,104 @@ export function SidebarControls({
         <SidebarSeparator />
 
         <SidebarGroup>
-          <SidebarGroupLabel>Data</SidebarGroupLabel>
+          <SidebarGroupLabel>Input Data</SidebarGroupLabel>
           <SidebarGroupContent className="space-y-4">
             {showDataInput && (
               <div className="space-y-2">
+                <Label>Array Elements</Label>
                 <Textarea
                   value={inputData}
                   onChange={(e) => setInputData(e.target.value)}
-                  placeholder="Enter comma-separated numbers"
-                  className="font-code"
+                  placeholder="Enter numbers (e.g., 5, 2, 8)"
+                  className="font-code text-sm"
                 />
                 <Button variant="secondary" size="sm" className="w-full" onClick={handleRandomize}>
-                  <Dna /> Randomize
+                  <Dna className="mr-2 h-4 w-4" /> Randomize Array
                 </Button>
               </div>
             )}
             {showGraphInputs && (
                <div className="space-y-4">
-                <div className="space-y-4 p-2 rounded-md border border-dashed border-primary/50 bg-primary/5">
-                    <Label htmlFor='ai-graph-gen' className='flex items-center gap-2 font-semibold text-primary'>
-                        <Sparkles className="text-primary" />
-                        Generate Graph with AI
+                <div className="space-y-4 p-3 rounded-lg border border-primary/20 bg-primary/5 shadow-inner">
+                    <Label htmlFor='ai-graph-gen' className='flex items-center gap-2 font-semibold text-primary text-sm'>
+                        <Sparkles className="h-4 w-4" />
+                        AI Graph Generator
                     </Label>
                     <Textarea
                         id="ai-graph-gen"
                         value={graphGenDescription}
                         onChange={(e) => setGraphGenDescription(e.target.value)}
-                        placeholder='e.g., A graph where A connects to B and C, and B connects to D.'
-                        className="font-code h-24"
+                        placeholder='Describe your graph or city connections...'
+                        className="text-xs h-20"
                     />
 
                     <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                    <Button variant="outline" size="sm" className="w-full bg-primary-foreground/20" onClick={() => fileInputRef.current?.click()}>
-                        <Upload className="mr-2 h-4 w-4" /> Upload Image
-                    </Button>
-
-                    {graphImageDataUri && (
-                        <div className="relative border rounded-md p-1">
-                             <Image src={graphImageDataUri} alt="Graph preview" width={250} height={150} className="rounded-md object-contain"/>
-                             <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => setGraphImageDataUri(null)}>
-                                <X className="h-4 w-4" />
+                    
+                    {!graphImageDataUri ? (
+                        <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => fileInputRef.current?.click()}>
+                            <Upload className="mr-2 h-3 w-3" /> Upload or Paste Image
+                        </Button>
+                    ) : (
+                        <div className="relative border rounded-md p-1 group">
+                             <Image src={graphImageDataUri} alt="Graph preview" width={250} height={150} className="rounded-md object-contain max-h-32 w-full"/>
+                             <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => setGraphImageDataUri(null)}>
+                                <X className="h-3 w-3" />
                              </Button>
                         </div>
                     )}
 
 
-                    <Button variant="default" size="sm" className="w-full" onClick={debouncedGraphGeneration} disabled={isGeneratingGraph}>
-                        {isGeneratingGraph ? <Skeleton className="h-4 w-20" /> : "Generate Graph"}
+                    <Button variant="default" size="sm" className="w-full font-bold" onClick={debouncedGraphGeneration} disabled={isGeneratingGraph}>
+                        {isGeneratingGraph ? <Skeleton className="h-4 w-24 bg-primary-foreground/20" /> : <><ImageIcon className="mr-2 h-4 w-4"/> Generate Graph</>}
                     </Button>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor='graph-nodes'>Nodes (JSON)</Label>
+                  <Label className="text-xs text-muted-foreground">Nodes (JSON)</Label>
                   <Textarea
-                    id="graph-nodes"
                     value={graphNodes}
                     onChange={(e) => setGraphNodes(e.target.value)}
-                    placeholder='[{"id": "A", "x": 50, "y": 50}, ...]'
-                    className="font-code h-32"
+                    className="font-code text-[10px] h-24"
                   />
                 </div>
                 <div className="space-y-2">
-                   <Label htmlFor='graph-edges'>Edges (JSON)</Label>
+                   <Label className="text-xs text-muted-foreground">Edges (JSON)</Label>
                    <Textarea
-                    id="graph-edges"
                     value={graphEdges}
                     onChange={(e) => setGraphEdges(e.target.value)}
-                    placeholder='[{"source": "A", "target": "B", "weight": 1}, ...]'
-                    className="font-code h-32"
+                    className="font-code text-[10px] h-24"
                   />
                 </div>
               </div>
             )}
-            {algorithmCategory === 'graph' && algorithmId !== 'bidirectional-search' && (
-                <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
-                    Graph algorithms start from the first node defined in the Nodes JSON.
-                </div>
-            )}
-            {algorithmId === 'bidirectional-search' && (
-                <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50">
-                    Bidirectional Search runs from the first node to your chosen target node.
-                </div>
-            )}
+            
             {showTargetInput && (
               <div className="space-y-1">
-                 <Label htmlFor='target' className='flex items-center gap-2'>
-                    {algorithmCategory === 'searching' ? <Search className="text-primary"/> : <Route className="text-primary"/>} 
+                 <Label htmlFor='target' className='flex items-center gap-2 text-sm'>
+                    {algorithmCategory === 'searching' ? <Search className="h-4 w-4 text-primary"/> : <Route className="h-4 w-4 text-primary"/>} 
                     Target {algorithmCategory === 'graph' ? 'Node' : 'Value'}
                 </Label>
                  <Input 
                   id="target"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  placeholder={algorithmCategory === 'graph' ? 'Enter a node ID (e.g., G)' : 'Enter a number to find'}
-                  className="font-code"
+                  placeholder={algorithmCategory === 'graph' ? 'e.g., V7' : 'e.g., 42'}
+                  className="font-code text-sm"
                 />
               </div>
             )}
+
             {showDepthLimitInput && (
               <div className="space-y-1">
-                 <Label htmlFor='depth-limit' className='flex items-center gap-2'>
-                    <ArrowDownUp className="text-primary"/>
-                    Depth Limit
+                 <Label htmlFor='depth-limit' className='flex items-center gap-2 text-sm'>
+                    <ArrowDownUp className="h-4 w-4 text-primary"/>
+                    Max Depth Limit
                 </Label>
                  <Input
                   id="depth-limit"
                   type="number"
                   value={depthLimit}
-                  onChange={(e) => setDepthLimit(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  placeholder="Enter a depth limit"
-                  className="font-code"
+                  onChange={(e) => setDepthLimit(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  className="font-code text-sm"
                 />
               </div>
             )}
@@ -310,19 +312,24 @@ export function SidebarControls({
         <SidebarSeparator />
         
         <SidebarGroup>
-          <SidebarGroupLabel>AI Explainer</SidebarGroupLabel>
-            <SidebarGroupContent className="flex items-center space-x-2">
-                <BrainCircuit className="text-primary" />
-                <Label htmlFor="ai-switch">Enable AI Helper</Label>
+          <SidebarGroupLabel>Preferences</SidebarGroupLabel>
+            <SidebarGroupContent className="flex items-center justify-between p-2">
+                <div className="flex items-center gap-2">
+                    <BrainCircuit className="h-4 w-4 text-primary" />
+                    <Label htmlFor="ai-switch" className="text-sm">AI Helper</Label>
+                </div>
                 <Switch id="ai-switch" checked={isAiEnabled} onCheckedChange={setIsAiEnabled} />
             </SidebarGroupContent>
         </SidebarGroup>
 
       </SidebarContent>
-      <SidebarFooter>
-        <div className="p-2 space-y-4">
-          <div>
-            <Label>Speed</Label>
+      <SidebarFooter className="border-t bg-muted/20">
+        <div className="p-4 space-y-6">
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs">
+                <Label>Animation Speed</Label>
+                <span className="text-primary font-bold">{speed}%</span>
+            </div>
             <Slider
               value={[speed]}
               onValueChange={(value) => setSpeed(value[0])}
@@ -331,20 +338,22 @@ export function SidebarControls({
               step={1}
             />
           </div>
-          <div className="flex justify-center space-x-2">
-            <Button variant="ghost" size="icon" onClick={handleStepBack}>
-              <SkipBack />
-            </Button>
-            <Button variant="default" size="icon" onClick={handlePlayPause}>
-              {isPlaying ? <Pause /> : <Play />}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={handleStepForward}>
-              <SkipForward />
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-center items-center gap-4">
+                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={handleStepBack}>
+                <SkipBack className="h-5 w-5" />
+                </Button>
+                <Button variant="default" size="icon" className="h-14 w-14 rounded-full shadow-lg" onClick={handlePlayPause}>
+                {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-1" />}
+                </Button>
+                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={handleStepForward}>
+                <SkipForward className="h-5 w-5" />
+                </Button>
+            </div>
+            <Button variant="outline" className="w-full mt-2" onClick={handleReset}>
+                <RotateCcw className="mr-2 h-4 w-4" /> Reset Animation
             </Button>
           </div>
-          <Button variant="outline" className="w-full" onClick={handleReset}>
-            <RotateCcw /> Reset
-          </Button>
         </div>
       </SidebarFooter>
     </>
